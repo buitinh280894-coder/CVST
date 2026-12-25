@@ -120,7 +120,7 @@ var HINH = {
 };
 function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + HINH[n] + '</svg>'; }
 var IC_LOAI = {}; IC_LOAI[NP] = 'nghi'; IC_LOAI[XC] = 'cong'; IC_LOAI[DC] = 'doi';
-var MO_TA = {}; MO_TA[NP] = 'Chọn ngày, đối chiếu lịch nghỉ cả siêu thị'; MO_TA[XC] = 'Quên chấm công hoặc máy không nhận'; MO_TA[DC] = 'Đổi một, nhiều hoặc full ca với đồng nghiệp';
+var MO_TA = {}; MO_TA[NP] = 'Chọn ngày, đối chiếu lịch nghỉ cả siêu thị'; MO_TA[XC] = 'Chọn ngày và ca cần quản lý xác nhận'; MO_TA[DC] = 'Hai người cùng siêu thị đổi ca cho nhau';
 
 function hinhTen(t) { // ô tròn chữ cái đầu, màu cố định theo tên
   var p = t.split(' '), n = 0;
@@ -163,7 +163,7 @@ function veGui() {
       (F.sieuThi ? (ds.length ? nhomTen('nhanVien', ds, F.nhanVien) : '<p class="phu">Chưa có nhân viên nào ở ' + h(F.sieuThi) + '. Quản lý thêm tên ở mục Quản lý.</p>') : '<p class="phu cach">Chọn siêu thị để hiện danh sách tên.</p>') + '</section>' +
     '<section class="buoc' + (F.nhanVien ? '' : ' mo') + '"><h2><span class="so">2</span>Yêu cầu công việc</h2>' +
       nhom('loai', [NP, XC, DC].map(function (l) { return { v: l, html: ic(IC_LOAI[l]) + '<span><strong>' + l + '</strong><small>' + MO_TA[l] + '</small></span>' }; }), F.loai, 'the-loai') + '</section>' +
-    '<section class="buoc" id="chi-tiet"><h2><span class="so">3</span>' + (F.loai ? { NP: 'Ngày nghỉ và lý do', XC: 'Ngày và ca cần xác nhận', DC: 'Đổi ca với ai, đổi như thế nào' }[MA_LOAI[F.loai]] : 'Chi tiết') + '</h2>' +
+    '<section class="buoc" id="chi-tiet"><h2><span class="so">3</span>' + (F.loai ? { NP: 'Ngày nghỉ và lý do', XC: 'Ngày và ca cần xác nhận', DC: 'Đổi ca' }[MA_LOAI[F.loai]] : 'Chi tiết') + '</h2>' +
       (F.sieuThi && F.nhanVien && F.loai ? (F.loai === NP ? veNghi() : F.loai === XC ? veCong() : veDoi())
         : '<p class="phu">' + (!F.nhanVien ? 'Chọn siêu thị và tên của bạn trước.' : 'Chọn loại yêu cầu để điền tiếp.') + '</p>') + '</section>' +
     '</div><aside class="phieu" id="phieu" aria-label="Phiếu yêu cầu">' + vePhieu() + '</aside></form>';
@@ -181,15 +181,18 @@ function vePhieu() { // phiếu bên phải, tự điền theo những gì nhân
   } else if (F.loai === XC) o += d('Ngày làm', F.ngayCong && ngayNgan(F.ngayCong)) + d('Ca', caChu(F.caCong));
   else if (F.loai === DC) {
     var nb = F.khacNgay ? F.ngayBan : F.ngayDoi;
-    o += d('Đổi với', h(F.doiVoi)) + d('Ca của bạn', F.caToi.length && F.ngayDoi && caChu(F.caToi) + ', ' + ngayNgan(F.ngayDoi)) + d('Nhận ca', F.caBan.length && nb && caChu(F.caBan) + ', ' + ngayNgan(nb));
+    var b = F.doiVoi ? h(tenGoi(F.doiVoi)) : 'Người đổi';
+    o += d('Đổi với', h(F.doiVoi)) + (F.khacNgay ? '' : d('Ngày đổi', F.ngayDoi && ngayNgan(F.ngayDoi))) +
+      d(h(tenGoi(F.nhanVien || 'Bạn')) + ' làm', F.caToi.length && caChu(F.caToi) + (F.khacNgay && F.ngayDoi ? '<br>' + ngayNgan(F.ngayDoi) : '')) +
+      d(b + ' làm', F.caBan.length && caChu(F.caBan) + (F.khacNgay && nb ? '<br>' + ngayNgan(nb) : ''));
   }
   if (F.loai) o += d(F.loai === NP ? 'Lý do' : 'Ghi chú', F.lyDo.trim() ? h(F.lyDo.trim()) : F.loai === NP ? '' : 'Không có');
   return '<div class="phieu-dau"><span>Phiếu yêu cầu</span><strong>' + (F.loai || 'Chưa chọn loại') + '</strong></div><dl>' + o + '</dl>' +
     (trung ? '<p class="canh-bao">' + ic('canh') + '<span>' + trung + ' ngày trùng lịch nghỉ với người cùng siêu thị. Vẫn gửi được, quản lý sẽ quyết định.</span></p>' : '') +
     '<div class="cuoi">' + loiO('chung') + '<button class="nut chinh" type="submit"' + (dangGui || !(F.nhanVien && F.loai) ? ' disabled' : '') + '>' + (dangGui ? 'Đang gửi…' : h(nhanNut())) + '</button></div>';
 }
-function oLyDo(nhan, goiY) {
-  return '<div class="o"><label class="nho" for="lydo">' + nhan + '</label><textarea id="lydo" data-o="lyDo" rows="3" maxlength="500" placeholder="' + h(goiY) + '">' + h(F.lyDo) + '</textarea><p class="phu">Chỉ quản lý đọc được nội dung này trên web.</p>' + loiO('lyDo') + '</div>';
+function oLyDo(nhan) {
+  return '<div class="o"><label class="nho" for="lydo">' + nhan + '</label><textarea id="lydo" data-o="lyDo" rows="3" maxlength="500">' + h(F.lyDo) + '</textarea><p class="phu">Chỉ quản lý đọc được nội dung này trên web.</p>' + loiO('lyDo') + '</div>';
 }
 function veNghi() {
   var nay = homNay();
@@ -212,7 +215,7 @@ function veNghi() {
     '<div class="lich"><div class="lich-dau"><button type="button" class="mui" data-thang="-1" aria-label="Tháng trước"' + (F.thang <= nay.slice(0, 7) ? ' disabled' : '') + '>‹</button><strong>Tháng ' + Number(t[1]) + '/' + t[0] + '</strong><button type="button" class="mui" data-thang="1" aria-label="Tháng sau"' + (F.thang >= cong(nay, 365).slice(0, 7) ? ' disabled' : '') + '>›</button></div>' +
     '<div class="luoi">' + ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(function (x) { return '<span class="thu">' + x + '</span>'; }).join('') + o + '</div></div>' +
     '<p class="chu-thich"><i class="da">Tên</i> đã duyệt <i>Tên</i> chờ xử lý</p>' + doiChieu() + loiO('ngayNghi') + '</div>' +
-    oLyDo('Lý do nghỉ phép', 'Ví dụ: đưa con đi khám, về quê có việc gia đình');
+    oLyDo('Lý do nghỉ phép');
 }
 function doiChieu() {
   if (!F.ngayNghi.length) return '';
@@ -230,17 +233,19 @@ function veCong() {
   var nay = homNay();
   return '<div class="o">' + oNgay('ngayCong', 'Ngày đã làm', cong(nay, -60), nay) + '</div>' +
     '<div class="o"><p class="nho">Ca cần xác nhận</p>' + nhomCa('caCong') + '</div>' +
-    oLyDo('Ghi chú (không bắt buộc)', 'Ví dụ: quên chấm công ra, máy không nhận vân tay');
+    oLyDo('Ghi chú (không bắt buộc)');
 }
 function veDoi() {
   var nay = homNay(), ban = (D.nhanVien[F.sieuThi] || []).filter(function (x) { return x !== F.nhanVien; });
   return '<div class="o"><p class="nho">Đổi ca với</p>' + (ban.length ? nhomTen('doiVoi', ban, F.doiVoi) : '<p class="phu">Không còn nhân viên nào khác ở ' + h(F.sieuThi) + '.</p>') + loiO('doiVoi') + '</div>' +
-    '<div class="o"><div class="doi"><div class="ben"><div class="ben-ten">' + hinhTen(F.nhanVien) + '<div><small>Bạn đang có</small><strong>' + h(tenGoi(F.nhanVien)) + '</strong></div></div>' + oNgay('ngayDoi', 'Ngày', nay) + '<p class="nho">Ca (chọn được nhiều)</p>' + nhomCa('caToi') + '</div>' +
+    '<div class="o">' + oNgay('ngayDoi', F.khacNgay ? 'Ngày của ' + h(tenGoi(F.nhanVien)) : 'Ngày đổi ca', nay) +
+      '<label class="tick"><input type="checkbox" data-o="khacNgay"' + (F.khacNgay ? ' checked' : '') + '> Hai người đổi ca ở hai ngày khác nhau</label>' +
+      (F.khacNgay ? oNgay('ngayBan', 'Ngày của ' + (F.doiVoi ? h(tenGoi(F.doiVoi)) : 'người đổi'), nay) : '') + '</div>' +
+    '<div class="o"><p class="nho">Ca của hai người</p><div class="doi"><div class="ben"><div class="ben-ten">' + hinhTen(F.nhanVien) + '<strong>' + h(tenGoi(F.nhanVien)) + ' làm ca</strong></div>' + nhomCa('caToi') + '</div>' +
     '<span class="mui-doi">' + ic('doi') + '</span>' +
-    '<div class="ben"><div class="ben-ten">' + (F.doiVoi ? hinhTen(F.doiVoi) : '<span class="av av-trong">?</span>') + '<div><small>Đổi lấy ca của</small><strong>' + (F.doiVoi ? h(tenGoi(F.doiVoi)) : 'Chưa chọn') + '</strong></div></div>' +
-      (F.khacNgay ? oNgay('ngayBan', 'Ngày', nay) : '<div class="o-ngay"><p class="nho">Ngày</p><p class="cung-ngay">' + (F.ngayDoi ? dm(F.ngayDoi) + '/' + F.ngayDoi.slice(0, 4) : 'Cùng ngày') + '</p><span class="phu">Cùng ngày với ca của bạn</span></div>') + '<p class="nho">Ca (chọn được nhiều)</p>' + nhomCa('caBan') + '</div></div>' +
-    '<label class="tick"><input type="checkbox" data-o="khacNgay"' + (F.khacNgay ? ' checked' : '') + '> Hai bên đổi ca ở hai ngày khác nhau</label><div id="tom-doi">' + tomDoi() + '</div></div>' +
-    oLyDo('Lý do đổi ca (không bắt buộc)', 'Ví dụ: buổi sáng có việc gia đình');
+    '<div class="ben"><div class="ben-ten">' + (F.doiVoi ? hinhTen(F.doiVoi) : '<span class="av av-trong">?</span>') + '<strong>' + (F.doiVoi ? h(tenGoi(F.doiVoi)) : 'Người đổi') + ' làm ca</strong></div>' + nhomCa('caBan') + '</div></div>' +
+    '<div id="tom-doi">' + tomDoi() + '</div></div>' +
+    oLyDo('Lý do đổi ca (không bắt buộc)');
 }
 function tomDoi() {
   var nb = F.khacNgay ? F.ngayBan : F.ngayDoi;
@@ -250,7 +255,8 @@ function tomDoi() {
     return nghiNgay(d).filter(function (r) { return r.nhanVien === F.nhanVien || r.nhanVien === F.doiVoi; }).map(function (r) { return h(r.nhanVien) + ' có lịch nghỉ ' + ngayNgan(d) + ' (' + r.trangThai.toLowerCase() + ').'; }).join(' ');
   }).join(' ').trim();
   var c = function (x) { return caChu(x).replace('Full', 'full'); };
-  return '<ul class="doi-chieu"><li>' + ic('tick') + '<div><strong>Sau khi đổi</strong><span class="den">' + h(tenGoi(F.nhanVien)) + ' làm ' + c(F.caBan) + ' ' + ngayNgan(nb) + '. ' + h(tenGoi(F.doiVoi)) + ' làm ' + c(F.caToi) + ' ' + ngayNgan(F.ngayDoi) + '.</span></div></li>' + (nghi ? '<li class="trung">' + ic('canh') + '<div><strong>Lưu ý</strong><span>' + nghi + '</span></div></li>' : '') + '</ul>';
+  var cung = nb === F.ngayDoi, a = h(tenGoi(F.nhanVien)), b = h(tenGoi(F.doiVoi));
+  return '<ul class="doi-chieu"><li>' + ic('tick') + '<div><strong>Sau khi đổi' + (cung ? ', ' + ngayNgan(nb) : '') + '</strong><span class="den">' + a + ' làm ' + c(F.caBan) + (cung ? '' : ' ' + ngayNgan(nb)) + '<br>' + b + ' làm ' + c(F.caToi) + (cung ? '' : ' ' + ngayNgan(F.ngayDoi)) + '</span></div></li>' + (nghi ? '<li class="trung">' + ic('canh') + '<div><strong>Lưu ý</strong><span>' + nghi + '</span></div></li>' : '') + '</ul>';
 }
 
 function kiemTra() {
@@ -266,10 +272,10 @@ function kiemTra() {
     if (!F.caCong.length) l.caCong = 'Chọn ca cần xác nhận.';
   } else {
     if (!F.doiVoi) l.doiVoi = 'Chọn người đổi ca với bạn.';
-    if (!F.ngayDoi) l.ngayDoi = 'Chọn ngày của ca bạn muốn đổi.';
+    if (!F.ngayDoi) l.ngayDoi = 'Chọn ngày đổi ca.';
     else if (F.ngayDoi < nay) l.ngayDoi = 'Chọn từ hôm nay trở đi.';
-    if (!F.caToi.length) l.caToi = 'Chọn ca bạn đang có.';
-    if (F.khacNgay && !F.ngayBan) l.ngayBan = 'Chọn ngày của ca bên kia.';
+    if (!F.caToi.length) l.caToi = 'Chọn ca của bạn.';
+    if (F.khacNgay && !F.ngayBan) l.ngayBan = 'Chọn ngày của người đổi.';
     else if (F.khacNgay && F.ngayBan < nay) l.ngayBan = 'Chọn từ hôm nay trở đi.';
     if (!F.caBan.length) l.caBan = 'Chọn ca của người đổi.';
     else if (F.caBan.join() === F.caToi.join() && (!F.khacNgay || F.ngayBan === F.ngayDoi)) l.caBan = 'Hai bên đang cùng ngày, cùng ca nên không có gì để đổi. Chọn ca khác, hoặc chọn hai ngày khác nhau.';
@@ -314,7 +320,9 @@ function gui() {
 function noiDung(r) { // mô tả ngắn một yêu cầu, đã thoát ký tự
   if (r.loai === NP) return r.ngay.map(ngayNgan).join(', ');
   if (r.loai === XC) return h(caChu(r.ca)) + ' ngày ' + r.ngay.map(function (d) { return dm(d) + ' (' + thu(d) + ')'; }).join('');
-  return h(caChu(r.ca)) + ' ' + r.ngay.map(ngayNgan).join('') + ' đổi lấy ' + h(caChu(r.caDoi).replace('Full', 'full')) + (r.ngayDoi && r.ngayDoi !== r.ngay[0] ? ' ' + ngayNgan(r.ngayDoi) : '') + ' của ' + h(r.doiVoi);
+  var cung = !r.ngayDoi || r.ngayDoi === r.ngay[0], n = ngayNgan(r.ngay[0]);
+  return (cung ? n + ': ' : '') + h(tenGoi(r.nhanVien)) + ' ' + h(caChu(r.ca).replace('Full', 'full')) + (cung ? '' : ' ' + n) +
+    ' đổi với ' + h(r.doiVoi) + ' ' + h(caChu(r.caDoi).replace('Full', 'full')) + (cung ? '' : ' ' + ngayNgan(r.ngayDoi));
 }
 function veBienNhan() {
   var b = bienNhan, d = function (n, g) { return '<div class="dong"><dt>' + n + '</dt><dd>' + g + '</dd></div>'; };
