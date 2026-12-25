@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12406B">
+<meta name="robots" content="noindex">
+<title>Cụm Cẩm Sơn - Công việc vận hành cần xử lý</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2312406B'/%3E%3Cpath d='M8 9h16v3H8zM8 15h16v3H8zM8 21h9v3H8z' fill='%23FFCE1F'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="xem-thu" class="xem-thu" hidden>Bản xem thử: chưa kết nối trang tính, yêu cầu gửi ở đây không được lưu. Mã PIN quản lý để thử: 123456.</div>
+<header class="dau">
+  <div class="khung dau-trong">
+    <h1><span>CỤM CẨM SƠN</span> <span class="gach">-</span> <span>CÔNG VIỆC VẬN HÀNH CẦN XỬ LÝ</span></h1>
+    <p id="dong-ho" class="dong-ho"></p>
+  </div>
+  <nav class="khung the" aria-label="Mục chính">
+    <button type="button" data-the="gui">Gửi yêu cầu</button>
+    <button type="button" data-the="theodoi">Theo dõi</button>
+    <button type="button" data-the="quanly">Quản lý</button>
+  </nav>
+</header>
+<div id="loi-mang" class="loi-mang" role="alert" hidden></div>
+<main class="khung">
+  <section id="v-gui" hidden></section>
+  <section id="v-theodoi" hidden></section>
+  <section id="v-quanly" hidden></section>
+</main>
+<div id="thong-bao" class="thong-bao" role="status" aria-live="polite"></div>
+<noscript>Trang cần bật JavaScript để hoạt động.</noscript>
+<script src="config.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
