@@ -8,7 +8,7 @@ window.taoDemo = function () {
   };
   var yc = [
     { ma: 'NP-DEMO01', guiLuc: ngay(-1) + ' 08:12', sieuThi: 'Cẩm Sơn', nhanVien: 'Lê Thị Hiền', loai: 'Nghỉ phép', ngay: [ngay(3), ngay(4)], ca: [], lyDo: 'Về quê ăn cưới em họ', trangThai: 'Đã duyệt', phanHoi: 'Nhớ bàn giao quầy gia dụng', xuLyLuc: ngay(-1) + ' 10:30' },
-    { ma: 'DC-DEMO02', guiLuc: ngay(0) + ' 07:40', sieuThi: 'Cẩm Thạch', nhanVien: 'Đỗ Xuân Sơn', loai: 'Đổi ca làm việc', ngay: [ngay(2)], ca: ['Ca 1'], doiVoi: 'Cao Thị Duyên', ngayDoi: ngay(2), caDoi: 'Ca 4', lyDo: 'Đưa con đi khám buổi sáng', trangThai: 'Chờ xử lý' },
+    { ma: 'DC-DEMO02', guiLuc: ngay(0) + ' 07:40', sieuThi: 'Cẩm Thạch', nhanVien: 'Đỗ Xuân Sơn', loai: 'Đổi ca làm việc', ngay: [ngay(2)], ca: ['Ca 1', 'Ca 2'], doiVoi: 'Cao Thị Duyên', ngayDoi: ngay(2), caDoi: 'Ca 5, Ca 6', lyDo: 'Đưa con đi khám buổi sáng', trangThai: 'Chờ xử lý' },
     { ma: 'XC-DEMO03', guiLuc: ngay(0) + ' 08:05', sieuThi: 'Cẩm Sơn', nhanVien: 'Phạm Anh Quang', loai: 'Xác nhận công', ngay: [ngay(-1)], ca: ['Ca 3', 'Ca 4'], lyDo: 'Máy chấm công không nhận vân tay', trangThai: 'Chờ xử lý' }
   ];
   var TT = 'Từ chối';
@@ -26,7 +26,7 @@ window.taoDemo = function () {
           if (p.ngay.indexOf(d) >= 0) cb.push('Trùng ngày nghỉ ' + d.split('-').reverse().join('/') + ' với ' + x.nhanVien + ' (' + x.trangThai.toLowerCase() + ')');
         });
       });
-      yc.push({ ma: p.ma, guiLuc: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 16).replace('T', ' '), sieuThi: p.sieuThi, nhanVien: p.nhanVien, loai: { NP: 'Nghỉ phép', XC: 'Xác nhận công', DC: 'Đổi ca làm việc' }[p.ma.slice(0, 2)], ngay: p.ngay, ca: p.ca || [], doiVoi: p.doiVoi, ngayDoi: p.ngayDoi, caDoi: p.caDoi, lyDo: p.lyDo, canhBao: cb.join('; '), trangThai: 'Chờ xử lý' });
+      yc.push({ ma: p.ma, guiLuc: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 16).replace('T', ' '), sieuThi: p.sieuThi, nhanVien: p.nhanVien, loai: { NP: 'Nghỉ phép', XC: 'Xác nhận công', DC: 'Đổi ca làm việc' }[p.ma.slice(0, 2)], ngay: p.ngay, ca: p.ca || [], doiVoi: p.doiVoi, ngayDoi: p.ngayDoi, caDoi: [].concat(p.caDoi || []).join(', '), lyDo: p.lyDo, canhBao: cb.join('; '), trangThai: 'Chờ xử lý' });
       return { ok: true, ma: p.ma, canhBao: cb.join('; ') };
     }
     if (p.action === 'xuLy') { r = yc.filter(function (x) { return x.ma === p.ma; })[0]; r.trangThai = p.trangThai; r.phanHoi = p.phanHoi; return { ok: true }; }
