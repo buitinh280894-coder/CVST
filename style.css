@@ -179,6 +179,8 @@ dd.chua{color:#6A7884;font-weight:400}
 .bang-lich i{display:block;padding:1px 2px;margin:2px 0}
 .bang-lich i.ca-doi{border-color:#C79A00;background:#FFF7D6}
 .bang-lich i.ca-doi.da{background:var(--vang);color:var(--chu)}
+.bang-lich i.ca-muon{border-color:#6FAE8A;background:#EEF8F2;color:#155A37;white-space:normal}
+.bang-lich i.ca-muon.da{background:var(--luc);border-color:var(--luc);color:#fff}
 .bang-lich td.cn{background:#F8FAFB}
 .bang-lich thead .nay{box-shadow:inset 0 3px var(--xanh)}
 .bang-lich tfoot tr>*{border-bottom:0;height:44px;font-size:14px}
@@ -255,8 +257,7 @@ dd.chua{color:#6A7884;font-weight:400}
   main{padding-left:24px;padding-right:24px}
   .buoc{padding:24px 24px 26px}
   .st strong{font-size:17px}
-  .the-loai{grid-template-columns:repeat(3,1fr)}
-  .the-loai button{flex-direction:column;gap:8px}
+  .the-loai{grid-template-columns:1fr 1fr}
   .doi{grid-template-columns:1fr 1fr}
   .ben{padding:18px 26px 18px 18px}
   .ben:last-child{border-left:1px solid var(--vien-nhat);padding:18px 18px 18px 26px}

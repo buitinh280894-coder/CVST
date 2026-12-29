@@ -12,7 +12,7 @@ window.taoDemo = function () {
     { ma: 'XC-DEMO03', guiLuc: ngay(0) + ' 08:05', sieuThi: 'Cẩm Sơn', nhanVien: 'Phạm Anh Quang', loai: 'Xác nhận công', ngay: [ngay(-1)], ca: ['Ca 3', 'Ca 4'], lyDo: 'Máy chấm công không nhận vân tay', trangThai: 'Chờ xử lý' }
   ];
   var TT = 'Từ chối';
-  var goi = function () { return JSON.parse(JSON.stringify({ ok: true, now: Date.now(), sieuThi: Object.keys(nv), ca: ['Ca 1', 'Ca 2', 'Ca 3', 'Ca 4', 'Ca 5', 'Ca 6'], nhanVien: nv, yeuCau: yc.slice().reverse() })); };
+  var goi = function () { return JSON.parse(JSON.stringify({ ok: true, phienBan: 3, now: Date.now(), sieuThi: Object.keys(nv), ca: ['Ca 1', 'Ca 2', 'Ca 3', 'Ca 4', 'Ca 5', 'Ca 6'], nhanVien: nv, yeuCau: yc.slice().reverse() })); };
   var hong = function (m) { return { ok: false, error: m }; };
   return function (p) {
     var r, i;
@@ -26,7 +26,7 @@ window.taoDemo = function () {
           if (p.ngay.indexOf(d) >= 0) cb.push('Trùng ngày nghỉ ' + d.split('-').reverse().join('/') + ' với ' + x.nhanVien + ' (' + x.trangThai.toLowerCase() + ')');
         });
       });
-      yc.push({ ma: p.ma, guiLuc: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 16).replace('T', ' '), sieuThi: p.sieuThi, nhanVien: p.nhanVien, loai: { NP: 'Nghỉ phép', XC: 'Xác nhận công', DC: 'Đổi ca làm việc' }[p.ma.slice(0, 2)], ngay: p.ngay, ca: p.ca || [], doiVoi: p.doiVoi, ngayDoi: p.ngayDoi, caDoi: [].concat(p.caDoi || []).join(', '), lyDo: p.lyDo, canhBao: cb.join('; '), trangThai: 'Chờ xử lý' });
+      yc.push({ ma: p.ma, guiLuc: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 16).replace('T', ' '), sieuThi: p.sieuThi, nhanVien: p.nhanVien, loai: { NP: 'Nghỉ phép', XC: 'Xác nhận công', DC: 'Đổi ca làm việc', CM: 'Ca làm việc mong muốn' }[p.ma.slice(0, 2)], ngay: p.ngay, ca: p.ca || [], doiVoi: p.doiVoi, ngayDoi: p.ngayDoi, caDoi: [].concat(p.caDoi || []).join(', '), lyDo: p.lyDo, canhBao: cb.join('; '), trangThai: 'Chờ xử lý' });
       return { ok: true, ma: p.ma, canhBao: cb.join('; ') };
     }
     if (p.action === 'xuLy') { r = yc.filter(function (x) { return x.ma === p.ma; })[0]; r.trangThai = p.trangThai; r.phanHoi = p.phanHoi; return { ok: true }; }
